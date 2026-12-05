@@ -1296,5 +1296,245 @@
             });
         }
     </script>
+
+   <!-- ===== RONGSUTA UI UPDATE ===== -->
+<style>
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes stepIn{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(180,83,9,.45)}100%{box-shadow:0 0 0 14px rgba(180,83,9,0)}}
+@keyframes bounceE{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) scale(1.15)}70%{transform:translateY(0) scale(.95)}}
+@keyframes blob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-24px) scale(1.12)}}
+
+/* পেজ ও ধাপ ট্রানজিশন */
+#homeSection:not(.hidden),#orderSection:not(.hidden){animation:fadeIn .5s ease}
+#orderForm>div[id^=step]:not(.hidden){animation:stepIn .45s cubic-bezier(.22,.8,.3,1)}
+#readySizeSection:not(.hidden),#customMeasurementSection:not(.hidden),#otherClothingGroup:not(.hidden),#refUploadArea:not(.hidden),#whatsappNoticeModal:not(.hidden){animation:fadeUp .45s ease}
+#orderForm p[id^=err]:not(.hidden){animation:shake .4s}
+
+/* স্ক্রল রিভিল */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.3,1),box-shadow .3s}
+.reveal.in{opacity:1;transform:none}
+.lift:hover{transform:translateY(-6px)!important;box-shadow:0 16px 30px -12px rgba(120,53,15,.35)}
+.fade-up{animation:fadeUp .8s ease backwards}
+.card-in{animation:fadeUp .5s ease backwards}
+
+/* হিরো ও বাটন */
+#homeSection>section:first-child .lg\:col-span-5>div{animation:floaty 6s ease-in-out infinite}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.3;z-index:-1;pointer-events:none;animation:blob 9s ease-in-out infinite}
+header .rounded-full.overflow-hidden{animation:ring 2.8s infinite}
+.btn-shine{position:relative;overflow:hidden}
+.btn-shine::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.2s infinite}
+
+/* সিলেকশন ইফেক্ট */
+.sel-card{position:relative;transition:transform .25s,box-shadow .25s,border-color .25s,background .25s}
+.sel-card:active{transform:scale(.97)}
+.sel-card.is-selected{border-color:#92400e;background:linear-gradient(135deg,#fef3c7,#fffbeb);box-shadow:0 0 0 4px rgba(180,83,9,.22),0 14px 28px -10px rgba(120,53,15,.45);transform:translateY(-3px) scale(1.02)}
+.sel-badge.is-selected::after{content:"✓";position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:#92400e;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;animation:pop .4s}
+.sel-badge.is-selected>span:first-child{animation:bounceE .6s}
+.radio-dot{width:24px;height:24px;border-radius:50%;border:2px solid rgba(120,53,15,.35);transition:.25s;flex-shrink:0}
+.is-selected .radio-dot{background:#92400e;border-color:#92400e;box-shadow:inset 0 0 0 5px #fffbeb;transform:scale(1.1)}
+
+/* রেফারেন্স ইমেজ */
+.ref-check{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid rgba(120,53,15,.2);background:#fffbeb;cursor:pointer}
+.dropzone{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px;border:2px dashed rgba(120,53,15,.4);border-radius:16px;background:#fffbeb;cursor:pointer;transition:.25s;text-align:center;color:#78350f;font-weight:600}
+.dropzone:hover{background:#fef3c7;border-color:#92400e;transform:translateY(-2px)}
+.ref-item{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid rgba(120,53,15,.2);animation:pop .35s}
+.ref-item img{width:100%;height:100%;object-fit:cover}
+.ref-item button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;border:0;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const T=translations;
+
+  // ---------- টেক্সট ----------
+  T.bn.label_other_type="আপনার পছন্দের কাপড়/পোশাকের নাম লিখুন *";
+  T.en.label_other_type="Write your preferred fabric / outfit name *";
+  T.bn.ref_title="🖼️ রেফারেন্স ইমেজ দিতে চাই (ঐচ্ছিক)";
+  T.en.ref_title="🖼️ I want to add a reference image (optional)";
+  T.bn.ref_hint="আপনার পছন্দের ডিজাইনের ছবি দিলে আমরা সহজে বুঝতে পারব।";
+  T.en.ref_hint="Share a photo of your preferred design so we can understand it easily.";
+  T.bn.ref_add="📷 ছবি বেছে নিন (সর্বোচ্চ ৩টি)";
+  T.en.ref_add="📷 Choose images (max 3)";
+  T.bn.ref_max="সর্বোচ্চ ৩টি ছবি দেওয়া যাবে।";
+  T.en.ref_max="You can add up to 3 images.";
+  T.bn.ref_notice="মেসেজ পাঠানোর পর নিচের বাটন দিয়ে রেফারেন্স ছবিও পাঠান (অথবা WhatsApp চ্যাটে 📎 চেপে ছবি অ্যাটাচ করুন)।";
+  T.en.ref_notice="After sending the message, send your reference images with the button below (or attach them using 📎 in the WhatsApp chat).";
+  T.bn.ref_share="ছবি WhatsApp-এ পাঠান";
+  T.en.ref_share="Send images via WhatsApp";
+  T.bn.ref_manual="এই ব্রাউজারে সরাসরি শেয়ার সম্ভব নয়। WhatsApp চ্যাটে 📎 চেপে ছবিগুলো অ্যাটাচ করুন।";
+  T.en.ref_manual="Direct sharing isn't supported here. Please attach the images using 📎 in the WhatsApp chat.";
+
+  // ---------- "আপনার পছন্দ" অপশন ----------
+  const choice={id:'other',bn:'✨ আপনার পছন্দ (Your Choice)',en:'✨ Your Choice'};
+  if(!clothingTypesData.male.some(x=>x.id==='other')) clothingTypesData.male.push(choice);
+  const f=clothingTypesData.female.find(x=>x.id==='other');
+  if(f){f.bn=choice.bn;f.en=choice.en;}
+
+  // ---------- রেফারেন্স ইমেজ ব্লক ----------
+  $('step3').insertAdjacentHTML('beforeend',`
+    <div id="refBlock" class="pt-4 space-y-3" style="border-top:1px solid rgba(120,53,15,.12)">
+      <label class="ref-check">
+        <input type="checkbox" id="refCheck" style="margin-top:3px;width:18px;height:18px;accent-color:#92400e">
+        <span><b data-i18n="ref_title" style="display:block;color:#451a03"></b><small data-i18n="ref_hint" style="color:#78350f;opacity:.75"></small></span>
+      </label>
+      <div id="refUploadArea" class="hidden space-y-3">
+        <label for="refFile" class="dropzone"><span data-i18n="ref_add"></span></label>
+        <input type="file" id="refFile" accept="image/*" multiple class="hidden">
+        <div id="refPreview" class="grid grid-cols-3 gap-3"></div>
+        <p id="refErr" class="text-xs text-red-600 hidden"></p>
+      </div>
+    </div>`);
+
+  let refs=[];
+  const activeRefs=()=>$('refCheck').checked?refs:[];
+  function drawRefs(){
+    const box=$('refPreview');box.innerHTML='';
+    refs.forEach((file,i)=>{
+      const d=document.createElement('div');d.className='ref-item';
+      const im=document.createElement('img');im.src=URL.createObjectURL(file);
+      const b=document.createElement('button');b.type='button';b.textContent='×';
+      b.onclick=()=>{refs.splice(i,1);drawRefs();};
+      d.append(im,b);box.appendChild(d);
+    });
+  }
+  $('refCheck').addEventListener('change',e=>$('refUploadArea').classList.toggle('hidden',!e.target.checked));
+  $('refFile').addEventListener('change',e=>{
+    const err=$('refErr');err.classList.add('hidden');
+    for(const file of e.target.files){
+      if(refs.length>=3){err.textContent=T[currentLang].ref_max;err.classList.remove('hidden');break;}
+      if(file.type.startsWith('image/')) refs.push(file);
+    }
+    e.target.value='';drawRefs();
+  });
+  $('otherClothingInput').addEventListener('input',e=>{formData.otherClothing=e.target.value.trim();});
+
+  // ---------- সিলেকশন ইফেক্ট ----------
+  ['cardMale','cardFemale','cardReady','cardCustom'].forEach(id=>$(id).classList.add('sel-card','sel-badge'));
+  const mark=(ids,on)=>ids.forEach(id=>$(id).classList.toggle('is-selected',id===on));
+  window.highlightGenderCard=g=>{
+    const id=g==='male'?'cardMale':'cardFemale';
+    mark(['cardMale','cardFemale'],id);$(id).querySelector('input').checked=true;
+  };
+  window.highlightSizeTypeCards=t=>{
+    const id=t==='ready'?'cardReady':'cardCustom';
+    mark(['cardReady','cardCustom'],id);$(id).querySelector('input').checked=true;
+  };
+
+  window.renderClothingTypes=function(){
+    const c=$('clothingTypeContainer');
+    const types=clothingTypesData[formData.gender]||clothingTypesData.male;
+    const key=formData.gender+'|'+currentLang;
+    if(c.dataset.key===key){
+      [...c.children].forEach((el,i)=>el.classList.toggle('is-selected',types[i].id===formData.clothingType));
+    }else{
+      c.dataset.key=key;c.innerHTML='';
+      types.forEach((it,i)=>{
+        const d=document.createElement('div');
+        d.className='sel-card card-in cursor-pointer border-2 rounded-2xl p-5 flex items-center justify-between bg-white border-amber-900/20'+(formData.clothingType===it.id?' is-selected':'');
+        d.style.animationDelay=(i*70)+'ms';
+        d.onclick=()=>selectClothingType(it.id);
+        d.innerHTML=`<span class="text-lg font-bold text-amber-950">${currentLang==='bn'?it.bn:it.en}</span><span class="radio-dot"></span>`;
+        c.appendChild(d);
+      });
+    }
+    const isO=formData.clothingType==='other';
+    $('otherClothingGroup').classList.toggle('hidden',!isO);
+    if(isO){
+      const inp=$('otherClothingInput');
+      if(!inp.value) inp.value=formData.otherClothing||'';
+      inp.placeholder=currentLang==='bn'?'যেমন: খাদি পাঞ্জাবি, জামদানি কামিজ, মেরুন রঙ...':'e.g. Khadi panjabi, Jamdani kameez, maroon...';
+    }
+  };
+
+  window.startOrderWithCategory=function(g){
+    if(formData.gender!==g) formData.clothingType='';
+    formData.gender=g;
+    startOrder();
+    highlightGenderCard(g);
+    if($('custName').value.trim()&&$('custPhone').value.trim().length>=6&&$('custAddress').value.trim()) goToStep(2);
+  };
+
+  // ---------- সামারি, মেসেজ, WhatsApp ----------
+  const us=window.updateSummary;
+  window.updateSummary=function(){
+    us();
+    const host=$('summarySizeDetailsContainer').parentElement;
+    let b=$('summaryRefBlock');
+    if(!b){b=document.createElement('div');b.id='summaryRefBlock';b.className='pt-2 mt-2 border-t border-amber-100';host.appendChild(b);}
+    const a=activeRefs();
+    b.classList.toggle('hidden',!a.length);b.innerHTML='';
+    if(a.length){
+      const p=document.createElement('p');
+      p.innerHTML='<strong>'+(currentLang==='bn'?'রেফারেন্স ছবি:':'Reference images:')+'</strong>';
+      const row=document.createElement('div');row.className='flex gap-2 mt-2';
+      a.forEach(file=>{
+        const im=document.createElement('img');im.src=URL.createObjectURL(file);
+        im.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #fcd34d';
+        row.appendChild(im);
+      });
+      b.append(p,row);
+    }
+  };
+
+  const gm=window.generateWhatsAppMessage;
+  window.generateWhatsAppMessage=function(){
+    let m=gm();const n=activeRefs().length;
+    if(n) m+=currentLang==='bn'?`\n\n🖼️ রেফারেন্স ডিজাইনের ${n}টি ছবি আলাদাভাবে পাঠাচ্ছি।`:`\n\n🖼️ I am sending ${n} reference design image(s) separately.`;
+    return m;
+  };
+
+  $('whatsappNoticeModal').querySelector('p').insertAdjacentHTML('afterend',`
+    <div id="refNotice" class="hidden rounded-xl bg-white border border-emerald-200 p-4 space-y-3">
+      <p class="text-sm" data-i18n="ref_notice"></p>
+      <button type="button" id="refShareBtn" class="px-4 py-2 bg-emerald-700 text-white rounded-xl text-xs font-semibold hover:bg-emerald-800 cursor-pointer"><span data-i18n="ref_share"></span></button>
+    </div>`);
+  $('refShareBtn').onclick=async()=>{
+    const files=activeRefs();
+    try{
+      if(navigator.canShare&&navigator.canShare({files})) await navigator.share({files});
+      else alert(T[currentLang].ref_manual);
+    }catch(e){}
+  };
+  const sw=window.submitToWhatsApp;
+  window.submitToWhatsApp=function(){
+    sw();
+    if($('confirmCheckbox').checked) $('refNotice').classList.toggle('hidden',!activeRefs().length);
+  };
+
+  // ---------- অ্যানিমেশন সেটআপ ----------
+  const hero=document.querySelector('#homeSection>section:first-child');
+  hero.style.cssText+=';position:relative;isolation:isolate;overflow:hidden';
+  hero.insertAdjacentHTML('afterbegin','<span class="blob" style="width:260px;height:260px;background:#f59e0b;top:-60px;left:-60px"></span><span class="blob" style="width:220px;height:220px;background:#b45309;bottom:-60px;right:-40px;animation-delay:-4s"></span>');
+  hero.querySelectorAll('.lg\\:col-span-7>*').forEach((el,i)=>{el.classList.add('fade-up');el.style.animationDelay=(.1+i*.12)+'s';});
+  document.querySelectorAll('button[onclick="startOrder()"]').forEach(b=>b.classList.add('btn-shine'));
+
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in');io.unobserve(e.target);
+      setTimeout(()=>{e.target.style.transitionDelay='';},1200);
+    }
+  }),{threshold:.15});
+  document.querySelectorAll('#homeSection>section:not(:first-child) .grid>div,#homeSection>section:not(:first-child) h2,#homeSection>section:not(:first-child) h2+p,#homeSection>section:last-of-type>div').forEach(el=>{
+    el.classList.add('reveal');
+    if(el.matches('.grid>div')) el.classList.add('lift');
+    el.style.transitionDelay=([...el.parentElement.children].indexOf(el)%4*.1)+'s';
+    io.observe(el);
+  });
+
+  // নতুন টেক্সট বসানো
+  document.querySelectorAll('[data-i18n="label_other_type"],#refBlock [data-i18n],#refNotice [data-i18n]').forEach(el=>{
+    el.innerHTML=T[currentLang][el.getAttribute('data-i18n')];
+  });
+})();
+</script>
 </body>
                             </html>
